@@ -61,3 +61,29 @@ python scan_cleanup.py --clean    # 清理并备份(生成 deleted_banana_scan_�
 
 - 改 config.json 前先关闭 GUI（GUI 关窗会用内存词表覆盖 config）
 - 中文场景词（客厅/毛衣/汽车等）**不要**加入黑名单——会误杀真人美女
+
+---
+
+## YaFeng 提示词库抓取（yafeng/）
+
+yafeng.me 整站提示词抓取 + 女性过滤 + 导入 localbanana 词库（`localbanana-prompts/prompts.db`）。
+
+| 文件 | 用途 |
+|---|---|
+| `yafeng/yafeng_scraper.py` | 抓取器：sitemap → 详情页 → 解析内嵌 `window.__YAFENG_INITIAL_POST__` → `data/prompts.jsonl`（断点续抓） |
+| `yafeng/import_yafeng.py` | 导入：男性/无女性信号过滤 + 分类同义合并 + 写 `prompts.db`（`--apply` / `--undo` / `--show-drop`） |
+| `yafeng/进度与待办.md` | 本次抓取结果、关键坑、后续待办 |
+| `yafeng/YaFeng词库导入说明.md` | 分类映射表、fetcher/lb_nodes 改动点、回滚方法 |
+
+```bash
+# 抓取（约 10 分钟 / 5000 页，8 线程）
+L:/ComfyUI/python_embeded/python.exe yafeng\yafeng_scraper.py --fetch --workers 8 --export
+# 干跑 → 确认后写库（自动备份 prompts.db）
+L:/ComfyUI/python_embeded/python.exe localbanana-prompts\import_yafeng.py --show-drop
+L:/ComfyUI/python_embeded/python.exe localbanana-prompts\import_yafeng.py --apply
+```
+
+- 本次结果：抓取 5,000 条 → 只要女性过滤后入库 **4,081** 条；库总量 24,188 → 28,269
+- 分类扩容：写真人像+摄影街拍→真人摄影、二次元动漫→动漫插画、3D潮玩微缩→3D渲染；新增 国风古风/海报排版/广告设计/影视奇幻/建筑空间/电商商拍/科幻赛博/未分类
+- 运行产物（`yafeng/data/`、`yafeng/导出/`，约 220 MB）不入库，留在本机 `L:/工作流/小工具/YaFeng提示词抓取/`
+- 改完 `fetcher.py` / `lb_nodes.py` 需重启 ComfyUI

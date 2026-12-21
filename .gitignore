@@ -9,3 +9,8 @@ config.local.json
 # 系统
 Thumbs.db
 .DS_Store
+
+# YaFeng 抓取运行产物（数据太大，不入库）
+yafeng/data/
+yafeng/导出/
+yafeng/__pycache__/
